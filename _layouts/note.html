@@ -1,0 +1,29 @@
+---
+layout: default
+---
+<article class="note">
+  <div class="note-meta">
+    <a href="{{ '/' | relative_url }}">← All notes</a>
+    {%- if page.date %}
+    <span aria-hidden="true">·</span>
+    <time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: "%B %-d, %Y" }}</time>
+    {%- endif %}
+  </div>
+
+  {%- comment -%} Show a title only if the note doesn't start with its own "# Heading". {%- endcomment -%}
+  {% unless content contains "<h1" %}
+  <h1>{{ page.title | default: page.name | remove: ".md" }}</h1>
+  {% endunless %}
+
+  <div class="note-body">
+    {{ content }}
+  </div>
+
+  {%- if page.tags and page.tags != empty %}
+  <footer class="note-tags">
+    {%- for t in page.tags %}
+    <a class="tag" href="{{ '/' | relative_url }}?tag={{ t | url_encode }}">#{{ t }}</a>
+    {%- endfor %}
+  </footer>
+  {%- endif %}
+</article>

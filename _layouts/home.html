@@ -1,0 +1,34 @@
+---
+layout: default
+---
+<section class="intro">
+  <h1>{{ site.title }}</h1>
+  <p>{{ site.description }}</p>
+  {{ content }}
+</section>
+
+{%- comment -%} Newest first; notes without a date go to the bottom. {%- endcomment -%}
+{%- assign notes = site.pages | where_exp: "p", "p.path contains 'notes/'" | sort: "date", "first" | reverse -%}
+
+<div class="filter">
+  <input id="filter" type="search" placeholder="Filter by title, tag or folder…" aria-label="Filter notes" autocomplete="off">
+  <span id="count" class="count"></span>
+</div>
+
+<ul class="note-list" id="note-list">
+  {%- for p in notes %}
+  {%- assign t = p.title | default: p.name | remove: ".md" -%}
+  {%- assign tagstr = p.tags | join: " " -%}
+  {%- assign folder = p.path | remove_first: "notes/" | remove: p.name -%}
+  <li data-search="{{ t | append: ' ' | append: tagstr | append: ' ' | append: folder | append: ' ' | append: p.description | downcase | escape }}">
+    <a class="note-link" href="{{ p.url | relative_url }}">{{ t }}</a>
+    <div class="note-sub">
+      {%- if p.date %}<time datetime="{{ p.date | date: '%Y-%m-%d' }}">{{ p.date | date: "%b %-d, %Y" }}</time>{% endif -%}
+      {%- if folder != "" %}<span class="folder">{{ folder | split: "/" | join: " / " }}</span>{% endif -%}
+      {%- for tag in p.tags %}<button type="button" class="tag" data-tag="{{ tag | escape }}">#{{ tag }}</button>{% endfor -%}
+    </div>
+    {%- if p.description %}<p class="note-desc">{{ p.description }}</p>{% endif %}
+  </li>
+  {%- endfor %}
+</ul>
+<p id="empty" class="empty" hidden>No notes match that filter.</p>
